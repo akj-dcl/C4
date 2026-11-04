@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { Search, Users, MessageSquare, Send } from 'lucide-vue-next';
 import axios from 'axios'
 import AppLayout from '@/layouts/AppLayout.vue'
-import type { BreadcrumbItem } from '@/types'
+import type { BreadcrumbItem } from '@/types/navigation'
 
 const page = usePage()
-const currentUser = computed(() => page.props.auth.user)
+const currentUser = computed(() => (page.props.auth as any).user)
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Direct Messages', href: '/direct-messages' }
@@ -109,12 +110,13 @@ const scrollToBottom = () => {
 
 onMounted(() => {
   fetchContacts()
-  const contactsInterval = setInterval(fetchContacts, 10000)
-  
-  onBeforeUnmount(() => {
-    clearInterval(contactsInterval)
-    if (pollInterval) clearInterval(pollInterval)
-  })
+})
+
+const contactsInterval = setInterval(fetchContacts, 10000)
+
+onBeforeUnmount(() => {
+  clearInterval(contactsInterval)
+  if (pollInterval) clearInterval(pollInterval)
 })
 </script>
 
@@ -122,13 +124,13 @@ onMounted(() => {
   <Head title="Direct Messages" />
 
   <AppLayout :breadcrumbs="breadcrumbs">
-    <div class="flex-1 w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex h-[calc(100vh-200px)] min-h-[500px]">
+    <div class="flex-1 w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex" style="height: calc(100vh - 120px); max-height: calc(100vh - 120px);">
       
       <div class="w-80 sm:w-96 border-r border-outline-variant flex flex-col bg-surface-container-lowest shrink-0">
         <div class="p-4 border-b border-outline-variant flex flex-col gap-3">
           <h2 class="text-xl font-bold text-on-surface select-none">Messages</h2>
           <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-outline size-[18px]" />
             <input 
               v-model="searchContactQuery" 
               type="text" 
@@ -138,7 +140,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-2 divide-y divide-outline-variant/30">
+        <div class="flex-1 overflow-y-auto overflow-x-hidden p-2 divide-y divide-outline-variant/30 min-h-0">
           <div 
             v-for="contact in filteredContacts" 
             :key="contact.id" 
@@ -172,7 +174,7 @@ onMounted(() => {
           </div>
 
           <div v-if="filteredContacts.length === 0" class="text-center py-16 text-on-surface-variant text-sm select-none">
-            <span class="material-symbols-outlined text-[48px] text-outline mb-2">contacts</span>
+            <Users class="size-12 text-outline mb-2" />
             <p>No colleagues found.</p>
           </div>
         </div>
@@ -182,7 +184,7 @@ onMounted(() => {
         
         <div v-if="!activeContact" class="flex-1 flex flex-col items-center justify-center text-on-surface-variant p-6 select-none">
           <div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center border border-outline-variant shadow-sm mb-4">
-            <span class="material-symbols-outlined text-primary text-[32px]">forum</span>
+            <MessageSquare class="text-primary text-[32px]" />
           </div>
           <h3 class="text-lg font-bold text-on-surface mb-1">Direct Messages</h3>
           <p class="text-sm max-w-sm text-center">Select a colleague from the list on the left to start a private conversation.</p>
@@ -235,7 +237,7 @@ onMounted(() => {
               @click="sendMessage"
               class="h-12 w-12 bg-primary hover:bg-on-primary-fixed-variant text-on-primary shadow-sm rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
             >
-              <span class="material-symbols-outlined text-[20px]">send</span>
+              <Send class="size-5" />
             </button>
           </div>
         </div>

@@ -3,6 +3,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { Head, Link, router, usePage, useForm } from '@inertiajs/vue3'
 import { ref, watch } from 'vue'
 import { debounce } from 'lodash'
+import { Search, X } from 'lucide-vue-next'
 
 type CorporateHighlight = {
   id: number
@@ -122,7 +123,7 @@ const destroyHighlight = (id: number) => {
 
       <div class="grid gap-3 md:grid-cols-4">
         <div class="relative col-span-1 md:col-span-2">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+          <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-5" />
           <input
             v-model="search"
             type="text"
@@ -218,7 +219,7 @@ const destroyHighlight = (id: number) => {
         <div class="bg-primary text-on-primary px-5 py-4 flex items-center justify-between">
           <h3 class="font-bold font-headline-sm">{{ modalTitle }}</h3>
           <button @click="closeModal" class="text-on-primary hover:bg-white/10 rounded p-1 cursor-pointer border-none bg-transparent flex items-center justify-center">
-            <span class="material-symbols-outlined text-[20px]">close</span>
+            <X class="size-5" />
           </button>
         </div>
 

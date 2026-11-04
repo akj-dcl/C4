@@ -14,6 +14,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\FileStreamController;
 use App\Http\Controllers\DirectMessageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\Admin\ChannelController;
 use App\Http\Controllers\Admin\CorporateHighlightController;
 use App\Services\WsoApiService;
@@ -61,6 +62,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('posts/{post}/comments', [PostController::class, 'storeComment'])->name('posts.comments.store');
     Route::put('comments/{comment}', [PostController::class, 'updateComment'])->name('comments.update');
     Route::delete('comments/{comment}', [PostController::class, 'destroyComment'])->name('comments.destroy');
+    
+    // Dashboard Monitoring
+    Route::get('dashboard-monitoring/self-service', [App\Http\Controllers\SelfServiceDashboardController::class, 'index'])->name('dashboard-monitoring.self-service');
+    Route::get('dashboard-monitoring/self-service/view', [App\Http\Controllers\SelfServiceDashboardController::class, 'index'])->name('dashboard.monitoring.self-service.index');
+    Route::post('dashboard-monitoring/self-service/sync', [App\Http\Controllers\SelfServiceDashboardController::class, 'triggerSync'])->name('dashboard-monitoring.self-service.sync');
 
     // Profile Pages
     Route::get('profile/{user?}', [ProfileController::class, 'show'])->name('profile.show');
@@ -72,6 +78,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('api/direct-messages/history/{user}', [DirectMessageController::class, 'getHistory']);
     Route::post('api/direct-messages/send', [DirectMessageController::class, 'sendMessage']);
     Route::post('api/direct-messages/read/{sender}', [DirectMessageController::class, 'markAsRead']);
+
+    // Surveys
+    Route::post('surveys/{survey}/collaborators', [SurveyController::class, 'addCollaborator'])->name('surveys.collaborators.add');
+    Route::delete('surveys/{survey}/collaborators/{collaborator}', [SurveyController::class, 'removeCollaborator'])->name('surveys.collaborators.remove');
+    Route::post('surveys/{survey}/submit', [SurveyController::class, 'submit'])->name('surveys.submit');
+    Route::get('surveys/{survey}/thankyou', [SurveyController::class, 'thankyou'])->name('surveys.thankyou');
+    Route::get('surveys/{survey}/preview', [SurveyController::class, 'preview'])->name('surveys.preview');
+    Route::get('surveys/{survey}/export/{format}', [App\Http\Controllers\SurveyExportController::class, 'export'])->name('surveys.export');
+    Route::resource('surveys', SurveyController::class);
 });
 Route::get('/view-file', [FileStreamController::class, 'show'])->name('view.file');
 

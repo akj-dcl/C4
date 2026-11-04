@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div v-for="option in options" :key="option.id">
+      <input type="checkbox" :value="option.label" v-model="answers" /> {{ option.label }}
+    </div>
+    <br/>
+    Answers: {{ answers }}
+  </div>
+  <script>
+    const { createApp, ref } = Vue
+    createApp({
+      setup() {
+        const options = ref([
+          { id: 355, label: 'Opsi 1' },
+          { id: 356, label: 'Opsi 2' },
+          { id: 357, label: 'Opsi 3' }
+        ])
+        const answers = ref([])
+        return { options, answers }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>

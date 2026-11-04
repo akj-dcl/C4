@@ -11,6 +11,8 @@ type Upt = {
   kanwil_id: number
   name: string
   address: string | null
+  latitude: number | string | null
+  longitude: number | string | null
   is_active: boolean
   kanwil?: Kanwil
 }
@@ -96,6 +98,7 @@ function destroyUpt(id: number) {
               <tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                 <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Kanwil</th>
                 <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Nama UPT</th>
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Koordinat</th>
                 <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
                 <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Aksi</th>
               </tr>
@@ -110,6 +113,13 @@ function destroyUpt(id: number) {
                 <td class="p-4">
                   <div class="font-medium">{{ u.name }}</div>
                   <div class="text-xs text-muted-foreground mt-0.5 truncate max-w-[300px]">{{ u.address ?? '-' }}</div>
+                </td>
+                <td class="p-4 text-xs font-mono text-muted-foreground">
+                  <div v-if="u.latitude && u.longitude" class="flex flex-col gap-0.5">
+                    <span><span class="text-[10px] text-muted-foreground/70">Lat:</span> {{ Number(u.latitude).toFixed(5) }}</span>
+                    <span><span class="text-[10px] text-muted-foreground/70">Lng:</span> {{ Number(u.longitude).toFixed(5) }}</span>
+                  </div>
+                  <span v-else class="text-muted-foreground/50">-</span>
                 </td>
                 <td class="p-4">
                   <span
@@ -142,7 +152,7 @@ function destroyUpt(id: number) {
                 </td>
               </tr>
               <tr v-if="!upts.data.length">
-                <td colspan="4" class="p-8 text-center text-muted-foreground">
+                <td colspan="5" class="p-8 text-center text-muted-foreground">
                   Tidak ada data UPT ditemukan.
                 </td>
               </tr>

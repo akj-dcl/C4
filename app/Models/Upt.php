@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Upt extends Model
 {
-    protected $fillable = ['kanwil_id', 'name', 'address', 'is_active'];
+    protected $fillable = ['kanwil_id', 'name', 'address', 'latitude', 'longitude', 'is_active'];
 
     public function kanwil()
     {

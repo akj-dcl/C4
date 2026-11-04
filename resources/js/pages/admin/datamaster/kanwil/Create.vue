@@ -6,6 +6,8 @@ const form = useForm({
   name: '',
   code: '',
   address: '',
+  latitude: '',
+  longitude: '',
   is_active: true,
 })
 
@@ -67,6 +69,30 @@ function submit() {
                 />
                 <label for="is_active" class="text-sm font-medium leading-none cursor-pointer">Status Aktif</label>
               </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium leading-none">Latitude (Opsional)</label>
+              <input
+                v-model="form.latitude"
+                type="number"
+                step="any"
+                placeholder="Contoh: -6.2088"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <div v-if="form.errors.latitude" class="text-sm font-medium text-destructive">{{ form.errors.latitude }}</div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium leading-none">Longitude (Opsional)</label>
+              <input
+                v-model="form.longitude"
+                type="number"
+                step="any"
+                placeholder="Contoh: 106.8456"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <div v-if="form.errors.longitude" class="text-sm font-medium text-destructive">{{ form.errors.longitude }}</div>
             </div>
 
             <div class="md:col-span-2 space-y-2">

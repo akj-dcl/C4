@@ -7,6 +7,8 @@ type Kanwil = {
   name: string
   code: string | null
   address: string | null
+  latitude: number | string | null
+  longitude: number | string | null
   is_active: boolean
 }
 
@@ -18,6 +20,8 @@ const form = useForm({
   name: props.kanwil.name ?? '',
   code: props.kanwil.code ?? '',
   address: props.kanwil.address ?? '',
+  latitude: props.kanwil.latitude ?? '',
+  longitude: props.kanwil.longitude ?? '',
   is_active: !!props.kanwil.is_active,
 })
 
@@ -66,6 +70,30 @@ function submit() {
                 class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               />
               <div v-if="form.errors.code" class="text-sm font-medium text-destructive">{{ form.errors.code }}</div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium leading-none">Latitude (Lintang)</label>
+              <input
+                v-model="form.latitude"
+                type="number"
+                step="any"
+                placeholder="Contoh: -6.2088000"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <div v-if="form.errors.latitude" class="text-sm font-medium text-destructive">{{ form.errors.latitude }}</div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium leading-none">Longitude (Bujur)</label>
+              <input
+                v-model="form.longitude"
+                type="number"
+                step="any"
+                placeholder="Contoh: 106.8456000"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <div v-if="form.errors.longitude" class="text-sm font-medium text-destructive">{{ form.errors.longitude }}</div>
             </div>
 
             <div class="flex items-end pb-2">

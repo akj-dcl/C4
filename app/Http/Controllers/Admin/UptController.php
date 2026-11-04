@@ -37,6 +37,8 @@ class UptController extends Controller
             'kanwil_id' => 'required|exists:kanwils,id',
             'name' => 'required|string|max:255',
             'address' => 'nullable|string',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'is_active' => 'boolean',
         ]));
 
@@ -58,6 +60,8 @@ class UptController extends Controller
             'kanwil_id' => 'required|exists:kanwils,id',
             'name' => 'required|string|max:255',
             'address' => 'nullable|string',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'is_active' => 'boolean',
         ]));
 

@@ -12,4 +12,9 @@ class Channel extends Model
     {
         return $this->hasMany(Post::class);
     }
+
+    public function roles()
+    {
+        return $this->belongsToMany(\Spatie\Permission\Models\Role::class, 'channel_role');
+    }
 }

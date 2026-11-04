@@ -94,6 +94,7 @@ function destroyKanwil(id: number) {
               <tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                 <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Kanwil</th>
                 <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Kode</th>
+                <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Koordinat</th>
                 <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
                 <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Aksi</th>
               </tr>
@@ -109,6 +110,12 @@ function destroyKanwil(id: number) {
                   <div class="text-xs text-muted-foreground mt-0.5 truncate max-w-[300px]">{{ k.address ?? '-' }}</div>
                 </td>
                 <td class="p-4">{{ k.code ?? '-' }}</td>
+                <td class="p-4 text-xs font-mono text-muted-foreground whitespace-nowrap">
+                  <div v-if="k.latitude && k.longitude" class="inline-flex items-center gap-1.5 bg-muted/60 px-2 py-1 rounded-md border border-border">
+                    <span class="text-foreground">{{ Number(k.latitude).toFixed(4) }}, {{ Number(k.longitude).toFixed(4) }}</span>
+                  </div>
+                  <span v-else class="text-muted-foreground/50">-</span>
+                </td>
                 <td class="p-4">
                   <span
                     class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors"

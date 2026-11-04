@@ -2,6 +2,7 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
+import { ChevronDown } from 'lucide-vue-next';
 
 const props = defineProps<{
     user: any;
@@ -112,7 +113,7 @@ const submit = () => {
                                             <span @click.stop="removeRole(rName)" class="text-[10px] cursor-pointer hover:text-destructive ml-1">×</span>
                                         </span>
                                     </div>
-                                    <span class="material-symbols-outlined text-[16px] text-muted-foreground ml-2">keyboard_arrow_down</span>
+                                    <ChevronDown class="size-4 text-muted-foreground ml-2" />
                                 </button>
 
                                 <div v-if="isOpen" class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-card p-2 text-card-foreground shadow-md">

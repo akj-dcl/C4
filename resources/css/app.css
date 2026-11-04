@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @import 'tw-animate-css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-sans:
@@ -62,55 +62,6 @@
 }
 
 @theme {
-    /* Stitch Corporate Social & Admin Hub Design System */
-    --color-on-tertiary-container: #ffd0d2;
-    --color-primary: #3525cd;
-    --color-surface: #f9f9ff;
-    --color-primary-fixed-dim: #c3c0ff;
-    --color-on-error-container: #93000a;
-    --color-on-surface-variant: #464555;
-    --color-on-tertiary-fixed: #40000d;
-    --color-on-error: #ffffff;
-    --color-surface-container-low: #f0f3ff;
-    --color-primary-container: #4f46e5;
-    --color-on-primary: #ffffff;
-    --color-inverse-primary: #c3c0ff;
-    --color-primary-fixed: #e2dfff;
-    --color-error-container: #ffdad6;
-    --color-surface-dim: #cfdaf2;
-    --color-tertiary-fixed-dim: #ffb2b7;
-    --color-outline-variant: #c7c4d8;
-    --color-tertiary-container: #bf0f3c;
-    --color-inverse-on-surface: #ecf1ff;
-    --color-surface-container-lowest: #ffffff;
-    --color-on-primary-fixed-variant: #3323cc;
-    --color-background: #f9f9ff;
-    --color-surface-variant: #d8e3fb;
-    --color-secondary: #006591;
-    --color-surface-tint: #4d44e3;
-    --color-inverse-surface: #263143;
-    --color-on-secondary-container: #004666;
-    --color-on-background: #111c2d;
-    --color-outline: #777587;
-    --color-on-tertiary: #ffffff;
-    --color-secondary-container: #39b8fd;
-    --color-secondary-fixed: #c9e6ff;
-    --color-surface-container: #e7eeff;
-    --color-on-primary-fixed: #0f0069;
-    --color-tertiary-fixed: #ffdadb;
-    --color-surface-container-high: #dee8ff;
-    --color-error: #ba1a1a;
-    --color-secondary-fixed-dim: #89ceff;
-    --color-on-secondary-fixed-variant: #004c6e;
-    --color-on-primary-container: #dad7ff;
-    --color-on-tertiary-fixed-variant: #92002a;
-    --color-surface-bright: #f9f9ff;
-    --color-on-secondary: #ffffff;
-    --color-surface-container-highest: #d8e3fb;
-    --color-on-surface: #111c2d;
-    --color-tertiary: #95002b;
-    --color-on-secondary-fixed: #001e2f;
-
     /* Custom Border Radius */
     --radius-default: 0.25rem;
     --radius-lg: 0.5rem;
@@ -137,14 +88,10 @@
     --font-size-headline-md: 20px;
 }
 
-
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
 */
 @layer base {
     *,
@@ -167,25 +114,25 @@
 }
 
 :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
+    --background: hsl(240 33% 99%);
+    --foreground: hsl(240 10% 10%);
     --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
+    --card-foreground: hsl(240 10% 10%);
     --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(0 0% 9%);
+    --popover-foreground: hsl(240 10% 10%);
+    --primary: hsl(246 70% 47%); /* 4C primary branding: #3525cd */
     --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(0 0% 92.1%);
-    --secondary-foreground: hsl(0 0% 9%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 45.1%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
+    --secondary: hsl(240 20% 96%);
+    --secondary-foreground: hsl(240 10% 10%);
+    --muted: hsl(240 20% 94%);
+    --muted-foreground: hsl(240 5% 45%);
+    --accent: hsl(240 20% 96%);
+    --accent-foreground: hsl(240 10% 10%);
     --destructive: hsl(0 84.2% 60.2%);
     --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: hsl(0 0% 3.9%);
+    --border: hsl(240 10% 90%);
+    --input: hsl(240 10% 90%);
+    --ring: hsl(246 70% 47%);
     --chart-1: hsl(12 76% 61%);
     --chart-2: hsl(173 58% 39%);
     --chart-3: hsl(197 37% 24%);
@@ -194,49 +141,49 @@
     --radius: 0.5rem;
     --sidebar-background: hsl(0 0% 98%);
     --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
+    --sidebar-primary: hsl(246 70% 47%);
     --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
+    --sidebar-accent: hsl(240 20% 94%);
+    --sidebar-accent-foreground: hsl(240 10% 30%);
+    --sidebar-border: hsl(240 10% 90%);
+    --sidebar-ring: hsl(246 70% 47%);
     --sidebar: hsl(0 0% 98%);
 }
 
 .dark {
-    --background: hsl(0 0% 3.9%);
+    --background: hsl(240 10% 8%);
     --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
+    --card: hsl(240 10% 12%);
     --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
+    --popover: hsl(240 10% 12%);
     --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
+    --primary: hsl(246 70% 55%);
+    --primary-foreground: hsl(0 0% 98%);
+    --secondary: hsl(240 10% 18%);
     --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
+    --muted: hsl(240 10% 18%);
+    --muted-foreground: hsl(240 5% 65%);
+    --accent: hsl(240 10% 18%);
     --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
+    --destructive: hsl(0 62.8% 30.6%);
     --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
+    --border: hsl(240 10% 20%);
+    --input: hsl(240 10% 20%);
+    --ring: hsl(246 70% 55%);
     --chart-1: hsl(220 70% 50%);
     --chart-2: hsl(160 60% 45%);
     --chart-3: hsl(30 80% 55%);
     --chart-4: hsl(280 65% 60%);
     --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
+    --sidebar-background: hsl(240 10% 10%);
+    --sidebar-foreground: hsl(240 4.8% 95.9%);
+    --sidebar-primary: hsl(246 70% 55%);
     --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
+    --sidebar-accent: hsl(240 10% 18%);
     --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+    --sidebar-border: hsl(240 10% 20%);
+    --sidebar-ring: hsl(246 70% 55%);
+    --sidebar: hsl(240 10% 10%);
 }
 
 @layer base {

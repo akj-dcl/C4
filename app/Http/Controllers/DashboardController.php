@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Channel;
 use App\Models\Post;
+use App\Models\Survey;
 use App\Models\User;
 use App\Models\CorporateHighlight;
 use Illuminate\Http\Request;
@@ -79,6 +80,55 @@ class DashboardController extends Controller
                 ];
             });
 
+        $surveys = Survey::with(['user.upt', 'user.kanwil', 'channel'])
+            ->withCount('responses')
+            ->withExists(['responses as has_responded' => function($query) {
+                $query->where('user_id', auth()->id());
+            }])
+            ->where('status', 'published')
+            ->when($activeChannel, function ($query) use ($activeChannel) {
+                $query->where(function($q) use ($activeChannel) {
+                    $q->where('channel_id', $activeChannel->id)
+                      ->orWhere('visibility', 'public')
+                      ->orWhere('visibility', 'internal');
+                });
+            })
+            ->latest()
+            ->get()
+            ->map(function ($survey) {
+                return [
+                    'id' => 'survey_' . $survey->id, // prefix to avoid key collision
+                    'survey_id' => $survey->id,
+                    'is_survey' => true,
+                    'title' => $survey->title,
+                    'description' => $survey->description,
+                    'time' => $survey->created_at->diffForHumans(),
+                    'created_at_ts' => $survey->created_at->timestamp,
+                    'category' => $survey->channel?->name ?? 'General Feed',
+                    'channel_slug' => $survey->channel?->slug,
+                    'author_id' => $survey->user_id,
+                    'author' => [
+                        'name' => $survey->user->name,
+                        'role' => $survey->user->upt?->name ?? ($survey->user->kanwil ? 'Kanwil ' . $survey->user->kanwil->name : 'Kantor Pusat'),
+                        'avatar' => $survey->user->avatar_url
+                    ],
+                    'responses_count' => $survey->responses_count,
+                    'has_responded' => $survey->has_responded,
+                ];
+            });
+
+        // Merge posts and surveys, sort by time (latest first)
+        $feedItems = collect($posts)->map(function ($p) {
+            $p['is_survey'] = false;
+            // Re-calculate timestamp for sorting if needed, or assume latest() order
+            // actually diffForHumans doesn't sort, we need timestamp
+            $postModel = Post::find($p['id']);
+            $p['created_at_ts'] = $postModel ? $postModel->created_at->timestamp : 0;
+            return $p;
+        })->concat($surveys)
+          ->sortByDesc('created_at_ts')
+          ->values();
+
         $directoryUsers = User::with(['upt', 'kanwil'])
             ->whereNotNull('last_seen_at')
             ->where('last_seen_at', '>=', now()->subMinutes(15))
@@ -105,7 +155,7 @@ class DashboardController extends Controller
         });
 
         return Inertia::render('Dashboard', [
-            'posts' => $posts,
+            'posts' => $feedItems,
             'channels' => $channels,
             'directoryUsers' => $directoryUsers,
             'activeChannel' => $activeChannel,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage, useForm, router } from '@inertiajs/vue3';
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+import { LinkIcon, X, FileText, Paperclip, ImageIcon, Video, Music, FileArchive, Smile, Pencil, Trash2, ExternalLink, Download, ThumbsUp, Lightbulb, MessageSquare, Rss, Search, ClipboardList, CheckCircle } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -505,7 +506,7 @@ const deleteComment = (commentId: number) => {
 </script>
 
 <template>
-    <Head title="4C - Cozy Corner" />
+    <Head title="C4 - Cozy Corner" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <!-- 2-Column Layout (Feed + Right Sidebar) -->
@@ -525,11 +526,11 @@ const deleteComment = (commentId: number) => {
                             <div v-if="showLinkInput" class="flex flex-col gap-2 bg-surface-container-low rounded-xl p-3 border border-outline-variant">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-primary flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-sm">link</span>
+                                        <LinkIcon class="size-4" />
                                         Tambahkan Link
                                     </span>
                                     <button @click="cancelLinkInput" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-0.5 flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-[16px]">close</span>
+                                        <X class="size-4" />
                                     </button>
                                 </div>
                                 <input v-model="form.link_url" type="text" placeholder="Masukkan URL (misal: https://example.com)" class="w-full bg-white dark:bg-slate-950 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg py-1.5 px-3 text-xs text-on-surface focus:outline-none" />
@@ -540,11 +541,11 @@ const deleteComment = (commentId: number) => {
                             <div v-if="form.attachment" class="flex items-center justify-between bg-surface-container-low rounded-lg p-2 border border-outline-variant">
                                 <div class="flex items-center gap-2 overflow-hidden">
                                     <img v-if="attachmentPreviewUrl" :src="attachmentPreviewUrl" class="w-10 h-10 object-cover rounded" />
-                                    <span v-else class="material-symbols-outlined text-primary text-[20px]">description</span>
+                                    <FileText class="text-primary size-5" />
                                     <span class="text-xs text-on-surface truncate">{{ attachmentName }}</span>
                                 </div>
                                 <button @click="removeAttachment" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1">
-                                    <span class="material-symbols-outlined text-[16px]">close</span>
+                                    <X class="size-4" />
                                 </button>
                             </div>
 
@@ -552,7 +553,7 @@ const deleteComment = (commentId: number) => {
                             <div v-if="form.link_url && !showLinkInput" class="flex items-center justify-between bg-surface-container-low rounded-lg p-2 border border-outline-variant">
                                 <div class="flex items-center gap-2 overflow-hidden">
                                     <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded-lg flex items-center justify-center shrink-0">
-                                        <span class="material-symbols-outlined text-[18px]">link</span>
+                                        <LinkIcon class="size-[18px]" />
                                     </div>
                                     <div class="flex flex-col min-w-0">
                                         <span class="text-xs font-bold text-on-surface truncate">{{ form.link_title || form.link_url }}</span>
@@ -560,7 +561,7 @@ const deleteComment = (commentId: number) => {
                                     </div>
                                 </div>
                                 <button @click="removeLink" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1">
-                                    <span class="material-symbols-outlined text-[16px]">close</span>
+                                    <X class="size-4" />
                                 </button>
                             </div>
 
@@ -571,7 +572,7 @@ const deleteComment = (commentId: number) => {
                                     <span class="text-xs text-on-surface truncate">Sticker / GIF Terlampir</span>
                                 </div>
                                 <button @click="removeSticker" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1">
-                                    <span class="material-symbols-outlined text-[16px]">close</span>
+                                    <X class="size-4" />
                                 </button>
                             </div>
 
@@ -585,28 +586,28 @@ const deleteComment = (commentId: number) => {
                                     <!-- Attachment Dropdown -->
                                     <div ref="attachmentContainer" class="relative">
                                         <button @click="showAttachmentDropdown = !showAttachmentDropdown; if (showAttachmentDropdown) showPostEmojiPicker = false;" type="button" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent" title="Tambah Lampiran">
-                                            <span class="material-symbols-outlined text-[20px]">attach_file</span>
+                                            <Paperclip class="size-5" />
                                         </button>
                                         
                                         <div v-if="showAttachmentDropdown" class="absolute left-0 top-11 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-2 z-50 flex flex-col">
                                             <button @click="selectAttachmentType('image')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                                <span class="material-symbols-outlined text-[18px] text-blue-500">image</span>
+                                                <ImageIcon class="size-[18px] text-blue-500" />
                                                 Gambar
                                             </button>
                                             <button @click="selectAttachmentType('video')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                                <span class="material-symbols-outlined text-[18px] text-red-500">movie</span>
+                                                <Video class="size-[18px] text-red-500" />
                                                 Video
                                             </button>
                                             <button @click="selectAttachmentType('audio')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                                <span class="material-symbols-outlined text-[18px] text-emerald-500">audiotrack</span>
+                                                <Music class="size-[18px] text-emerald-500" />
                                                 Musik / Audio
                                             </button>
                                             <button @click="selectAttachmentType('file')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                                <span class="material-symbols-outlined text-[18px] text-amber-500">folder_zip</span>
+                                                <FileArchive class="size-[18px] text-amber-500" />
                                                 Dokumen / Compress
                                             </button>
                                             <button @click="selectAttachmentType('link')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full border-t border-slate-100 dark:border-slate-850">
-                                                <span class="material-symbols-outlined text-[18px] text-indigo-500">link</span>
+                                                <LinkIcon class="size-[18px] text-indigo-500" />
                                                 Tautan / Link
                                             </button>
                                         </div>
@@ -615,7 +616,7 @@ const deleteComment = (commentId: number) => {
                                     <!-- Emoji & Sticker Picker -->
                                     <div ref="emojiPickerContainer" class="relative">
                                         <button @click="showPostEmojiPicker = !showPostEmojiPicker; if (showPostEmojiPicker) showAttachmentDropdown = false;" type="button" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent" title="Pilih Emoji/Stiker">
-                                            <span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+                                            <Smile class="size-5" />
                                         </button>
                                         
                                         <div v-if="showPostEmojiPicker" class="absolute left-0 top-11 z-50">
@@ -677,12 +678,12 @@ const deleteComment = (commentId: number) => {
                         </div>
 
                         <!-- Edit / Delete actions for post owner -->
-                        <div v-if="post.author_id === user.id || hasRole('Super Admin')" class="flex items-center gap-1">
+                        <div v-if="!post.is_survey && (post.author_id === user.id || hasRole('Super Admin'))" class="flex items-center gap-1">
                             <button @click="startEditPost(post)" class="text-on-surface-variant hover:text-primary p-1.5 rounded hover:bg-surface-container-low transition-colors cursor-pointer border-none bg-transparent flex items-center justify-center" title="Edit">
-                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                                <Pencil class="size-[18px]" />
                             </button>
                             <button @click="deletePost(post.id)" class="text-on-surface-variant hover:text-error p-1.5 rounded hover:bg-surface-container-low transition-colors cursor-pointer border-none bg-transparent flex items-center justify-center" title="Hapus">
-                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                                <Trash2 class="size-[18px]" />
                             </button>
                         </div>
                     </div>
@@ -696,7 +697,7 @@ const deleteComment = (commentId: number) => {
                             <div class="flex items-center justify-between mb-1 select-none">
                                 <span class="text-xs font-semibold text-on-surface">Lampirkan Tautan / Link</span>
                                 <button @click="editForm.showLinkInput = false; removeEditLink()" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer">
-                                    <span class="material-symbols-outlined text-[16px]">close</span>
+                                    <X class="size-4" />
                                 </button>
                             </div>
                             <input v-model="editForm.link_url" type="text" placeholder="Masukkan URL (misal: https://example.com)" class="w-full bg-white dark:bg-slate-950 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg py-1.5 px-3 text-xs text-on-surface focus:outline-none" />
@@ -707,11 +708,11 @@ const deleteComment = (commentId: number) => {
                         <div v-if="editForm.hasOriginalAttachment" class="flex items-center justify-between bg-surface-container-low rounded-lg p-2.5 border border-outline-variant">
                             <div class="flex items-center gap-2 overflow-hidden">
                                 <img v-if="editForm.originalAttachmentType === 'image'" :src="editForm.originalAttachmentPath" class="w-10 h-10 object-cover rounded" />
-                                <span v-else class="material-symbols-outlined text-primary text-[20px]">description</span>
+                                <FileText class="text-primary size-5" />
                                 <span class="text-xs text-on-surface truncate">{{ editForm.originalAttachmentName }}</span>
                             </div>
                             <button @click="editForm.hasOriginalAttachment = false; editForm.delete_attachment = true" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1" title="Hapus Lampiran">
-                                <span class="material-symbols-outlined text-[16px]">close</span>
+                                <X class="size-4" />
                             </button>
                         </div>
 
@@ -719,11 +720,11 @@ const deleteComment = (commentId: number) => {
                         <div v-if="editForm.attachment" class="flex items-center justify-between bg-surface-container-low rounded-lg p-2 border border-outline-variant">
                             <div class="flex items-center gap-2 overflow-hidden">
                                 <img v-if="editForm.attachmentPreviewUrl" :src="editForm.attachmentPreviewUrl" class="w-10 h-10 object-cover rounded" />
-                                <span v-else class="material-symbols-outlined text-primary text-[20px]">description</span>
+                                <FileText class="text-primary size-5" />
                                 <span class="text-xs text-on-surface truncate">{{ editForm.attachment_name }}</span>
                             </div>
                             <button @click="removeEditAttachment" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1">
-                                <span class="material-symbols-outlined text-[16px]">close</span>
+                                <X class="size-4" />
                             </button>
                         </div>
 
@@ -731,7 +732,7 @@ const deleteComment = (commentId: number) => {
                         <div v-if="editForm.link_url && !editForm.showLinkInput" class="flex items-center justify-between bg-surface-container-low rounded-lg p-2 border border-outline-variant">
                             <div class="flex items-center gap-2 overflow-hidden">
                                 <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded-lg flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-[18px]">link</span>
+                                    <LinkIcon class="size-[18px]" />
                                 </div>
                                 <div class="flex flex-col min-w-0">
                                     <span class="text-xs font-bold text-on-surface truncate">{{ editForm.link_title || editForm.link_url }}</span>
@@ -739,7 +740,7 @@ const deleteComment = (commentId: number) => {
                                 </div>
                             </div>
                             <button @click="removeEditLink" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1">
-                                <span class="material-symbols-outlined text-[16px]">close</span>
+                                <X class="size-4" />
                             </button>
                         </div>
 
@@ -750,7 +751,7 @@ const deleteComment = (commentId: number) => {
                                 <span class="text-xs text-on-surface truncate">Sticker / GIF Terlampir</span>
                             </div>
                             <button @click="removeEditSticker" type="button" class="text-on-surface-variant hover:text-error bg-transparent border-none cursor-pointer p-1">
-                                <span class="material-symbols-outlined text-[16px]">close</span>
+                                <X class="size-4" />
                             </button>
                         </div>
 
@@ -759,28 +760,28 @@ const deleteComment = (commentId: number) => {
                                 <!-- Edit Form Attachment Dropdown -->
                                 <div class="relative edit-attachment-container">
                                     <button @click="editForm.showAttachmentDropdown = !editForm.showAttachmentDropdown; if (editForm.showAttachmentDropdown) editForm.showPostEmojiPicker = false;" type="button" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent" title="Tambah/Ganti Lampiran">
-                                        <span class="material-symbols-outlined text-[20px]">attach_file</span>
+                                        <Paperclip class="size-5" />
                                     </button>
                                     
                                     <div v-if="editForm.showAttachmentDropdown" class="absolute left-0 top-11 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-2 z-50 flex flex-col">
                                         <button @click="selectEditAttachmentType('image')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                            <span class="material-symbols-outlined text-[18px] text-blue-500">image</span>
+                                            <ImageIcon class="size-[18px] text-blue-500" />
                                             Gambar
                                         </button>
                                         <button @click="selectEditAttachmentType('video')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                            <span class="material-symbols-outlined text-[18px] text-red-500">movie</span>
+                                            <Video class="size-[18px] text-red-500" />
                                             Video
                                         </button>
                                         <button @click="selectEditAttachmentType('audio')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                            <span class="material-symbols-outlined text-[18px] text-emerald-500">audiotrack</span>
+                                            <Music class="size-[18px] text-emerald-500" />
                                             Musik / Audio
                                         </button>
                                         <button @click="selectEditAttachmentType('file')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full">
-                                            <span class="material-symbols-outlined text-[18px] text-amber-500">folder_zip</span>
+                                            <FileArchive class="size-[18px] text-amber-500" />
                                             Dokumen / Compress
                                         </button>
                                         <button @click="selectEditAttachmentType('link')" type="button" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-none bg-transparent text-left text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer w-full border-t border-slate-100 dark:border-slate-850">
-                                            <span class="material-symbols-outlined text-[18px] text-indigo-500">link</span>
+                                            <LinkIcon class="size-[18px] text-indigo-500" />
                                             Tautan / Link
                                         </button>
                                     </div>
@@ -789,7 +790,7 @@ const deleteComment = (commentId: number) => {
                                 <!-- Edit Form Emoji Picker -->
                                 <div class="relative edit-emoji-picker-container">
                                     <button @click="editForm.showPostEmojiPicker = !editForm.showPostEmojiPicker; if (editForm.showPostEmojiPicker) editForm.showAttachmentDropdown = false;" type="button" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent" title="Pilih Emoji/Stiker">
-                                        <span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+                                        <Smile class="size-5" />
                                     </button>
                                     
                                     <div v-if="editForm.showPostEmojiPicker" class="absolute left-0 top-11 z-50">
@@ -809,6 +810,30 @@ const deleteComment = (commentId: number) => {
                                 <button @click="saveEditPost(post.id)" class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md px-4 py-1.5 rounded-lg cursor-pointer transition-colors text-xs border-none">
                                     Save
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else-if="post.is_survey" class="border border-outline-variant rounded-xl p-4 flex flex-col gap-3 bg-primary-container/10">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <ClipboardList class="size-5 text-primary" />
+                                <span class="font-semibold text-lg text-on-surface">{{ post.title }}</span>
+                            </div>
+                            <div v-if="post.has_responded" class="px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full flex items-center gap-1 border border-green-200">
+                                <CheckCircle class="size-3" />
+                                <span>Sudah Diisi</span>
+                            </div>
+                        </div>
+                        <p v-if="post.description" class="text-sm text-on-surface-variant leading-relaxed">{{ post.description }}</p>
+                        <div class="mt-2 flex items-center justify-between">
+                            <Link :href="`/surveys/${post.survey_id}`">
+                                <button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary px-5 py-2.5 rounded-lg font-medium text-sm transition-colors cursor-pointer border-none shadow-sm flex items-center gap-2">
+                                    <span>{{ post.has_responded ? 'Lihat Formulir' : 'Isi Formulir & Survei' }}</span>
+                                    <ExternalLink class="size-4" />
+                                </button>
+                            </Link>
+                            <div class="text-xs text-on-surface-variant font-medium">
+                                {{ post.responses_count }} tanggapan
                             </div>
                         </div>
                     </div>
@@ -837,14 +862,14 @@ const deleteComment = (commentId: number) => {
                         <div v-else-if="post.attachment.type === 'link'" class="mb-2">
                             <a :href="post.attachment.path" target="_blank" class="border border-outline-variant rounded-xl p-4 flex items-center gap-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-inherit block no-underline shadow-sm hover:shadow-md">
                                 <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-[24px]">link</span>
+                                    <LinkIcon class="size-6" />
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p class="font-label-lg text-label-lg text-on-surface truncate font-bold">{{ post.attachment.name }}</p>
                                     <p class="font-label-sm text-label-sm text-primary hover:underline truncate select-none mt-0.5">{{ post.attachment.path }}</p>
                                 </div>
                                 <div class="text-on-surface-variant flex items-center justify-center">
-                                    <span class="material-symbols-outlined">open_in_new</span>
+                                    <ExternalLink class="" />
                                 </div>
                             </a>
                         </div>
@@ -852,36 +877,36 @@ const deleteComment = (commentId: number) => {
                         <!-- General File Card -->
                         <a v-else :href="post.attachment.path" download class="border border-outline-variant rounded-lg p-3 flex items-center gap-4 bg-surface-container-low hover:bg-surface-container-high transition-colors cursor-pointer text-inherit block no-underline">
                             <div class="w-12 h-12 bg-primary-container rounded flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-primary text-[24px]" style="font-variation-settings: 'FILL' 1;">description</span>
+                                <FileText class="text-primary size-6" style="font-variation-settings: 'FILL' 1;" />
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="font-label-md text-label-md text-on-surface truncate font-semibold">{{ post.attachment.name }}</p>
                                 <p class="font-label-sm text-label-sm text-on-surface-variant select-none">{{ post.attachment.size }} • Download</p>
                             </div>
                             <div class="text-on-surface-variant hover:text-primary flex items-center justify-center">
-                                <span class="material-symbols-outlined">download</span>
+                                <Download class="" />
                             </div>
                         </a>
                     </div>
                     
                     <!-- Footer / Engagement -->
-                    <div class="pt-3 border-t border-outline-variant flex items-center gap-6 mt-1">
+                    <div v-if="!post.is_survey" class="pt-3 border-t border-outline-variant flex items-center gap-6 mt-1">
                         <button @click="toggleReaction(post.id, 'like')" :class="['flex items-center gap-1.5 transition-colors group cursor-pointer border-none bg-transparent', post.liked ? 'text-primary font-bold animate-pulse' : 'text-on-surface-variant hover:text-primary']">
-                            <span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform" :style="post.liked ? 'font-variation-settings: \'FILL\' 1;' : ''">thumb_up</span>
+                            <ThumbsUp class="size-5 group-hover:scale-110 transition-transform" :style="post.liked ? 'font-variation-settings: \'FILL\' 1;' : ''" />
                             <span class="font-label-md text-label-md">{{ post.likes }}</span>
                         </button>
                         <button @click="toggleReaction(post.id, 'bulb')" :class="['flex items-center gap-1.5 transition-colors group cursor-pointer border-none bg-transparent', post.bulbed ? 'text-amber-500 font-bold animate-pulse' : 'text-on-surface-variant hover:text-primary']">
-                            <span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform" :style="post.bulbed ? 'font-variation-settings: \'FILL\' 1;' : ''">lightbulb</span>
+                            <Lightbulb class="size-5 group-hover:scale-110 transition-transform" :style="post.bulbed ? 'font-variation-settings: \'FILL\' 1;' : ''" />
                             <span class="font-label-md text-label-md">{{ post.bulbs }}</span>
                         </button>
                         <button @click="toggleCommentForm(post.id)" class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors group ml-auto cursor-pointer border-none bg-transparent">
-                            <span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">chat_bubble</span>
+                            <MessageSquare class="size-5 group-hover:scale-110 transition-transform" />
                             <span class="font-label-md text-label-md">{{ post.comments.length ? `${post.comments.length} Comments` : 'Comment' }}</span>
                         </button>
                     </div>
 
                     <!-- Nested Comment Thread -->
-                    <div v-if="post.comments.length > 0 || activeCommentFormPostId[post.id]" class="mt-2 pl-4 border-l-2 border-surface-variant flex flex-col gap-4">
+                    <div v-if="!post.is_survey && (post.comments.length > 0 || activeCommentFormPostId[post.id])" class="mt-2 pl-4 border-l-2 border-surface-variant flex flex-col gap-4">
                         <!-- Comment List -->
                         <div v-for="comment in post.comments" :key="comment.id" class="flex gap-3">
                             <Link :href="`/profile/${comment.author_id}`" class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-xs shrink-0 border border-outline-variant overflow-hidden hover:opacity-90 transition-opacity">
@@ -894,10 +919,10 @@ const deleteComment = (commentId: number) => {
                                     <div class="flex items-center gap-2">
                                         <span class="font-label-sm text-label-sm text-on-surface-variant select-none mr-2">{{ comment.time }}</span>
                                         <button v-if="comment.author_id === user.id || hasRole('Super Admin')" @click="startEditComment(comment)" class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer border-none bg-transparent p-0 flex items-center justify-center" title="Edit">
-                                            <span class="material-symbols-outlined text-[14px]">edit</span>
+                                            <Pencil class="size-3.5" />
                                         </button>
                                         <button v-if="comment.author_id === user.id || post.author_id === user.id || hasRole('Super Admin')" @click="deleteComment(comment.id)" class="text-on-surface-variant hover:text-error transition-colors cursor-pointer border-none bg-transparent p-0 flex items-center justify-center" title="Hapus">
-                                            <span class="material-symbols-outlined text-[14px]">delete</span>
+                                            <Trash2 class="size-3.5" />
                                         </button>
                                     </div>
                                 </div>
@@ -919,7 +944,7 @@ const deleteComment = (commentId: number) => {
                                     
                                     <div v-if="parseComment(comment.content).firstUrl" class="mt-1">
                                         <a :href="parseComment(comment.content).firstUrl" target="_blank" class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 flex items-center gap-3 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors cursor-pointer text-inherit no-underline shadow-xs max-w-md">
-                                            <span class="material-symbols-outlined text-[18px] text-indigo-500 shrink-0">link</span>
+                                            <LinkIcon class="size-[18px] text-indigo-500 shrink-0" />
                                             <span class="text-xs text-primary truncate hover:underline leading-none select-none font-semibold">{{ parseComment(comment.content).firstUrl }}</span>
                                         </a>
                                     </div>
@@ -937,7 +962,7 @@ const deleteComment = (commentId: number) => {
                                 
                                 <div class="relative shrink-0 select-none comment-emoji-picker-container">
                                     <button @click="toggleCommentEmojiPicker(post.id)" type="button" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent" title="Pilih Emoji/Stiker">
-                                        <span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+                                        <Smile class="size-5" />
                                     </button>
                                     
                                     <div v-if="activeCommentEmojiPickerPostId === post.id" class="absolute right-0 top-11 z-50">
@@ -956,7 +981,7 @@ const deleteComment = (commentId: number) => {
                 </article>
 
                 <div v-if="posts.length === 0" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 text-center text-on-surface-variant shadow-sm">
-                    <span class="material-symbols-outlined text-[48px] text-outline mb-2">rss_feed</span>
+                    <Rss class="size-12 text-outline mb-2" />
                     <p class="font-body-lg text-body-lg">No posts yet in this channel.</p>
                     <p class="font-label-sm text-label-sm text-outline">Be the first to share an update!</p>
                 </div>
@@ -968,7 +993,7 @@ const deleteComment = (commentId: number) => {
                         <h3 class="font-headline-md text-headline-md text-on-surface">List User Online</h3>
                     </div>
                     <div class="relative mb-4">
-                        <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                        <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline size-[18px]" />
                         <input v-model="searchColleagueQuery" class="w-full bg-surface-container-low border border-outline-variant focus:border-primary rounded-lg py-1.5 pl-9 pr-3 font-body-md text-body-md text-on-surface placeholder-outline focus:outline-none transition-all" placeholder="Find colleagues..." type="text"/>
                     </div>
                     <div class="flex flex-col gap-3">

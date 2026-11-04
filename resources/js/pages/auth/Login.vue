@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { MessageCircle } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -18,7 +19,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in - 4C Cozy Corner" />
+    <Head title="Log in - C4 Cozy Corner" />
 
     <div class="relative flex min-h-screen flex-col items-center justify-center bg-slate-950 selection:bg-primary selection:text-on-primary px-4 sm:px-6 lg:px-8 font-sans" style="font-family: 'Inter', sans-serif;">
         
@@ -34,7 +35,7 @@ defineProps<{
             <div class="mb-8 text-center select-none">
                 <Link href="/" class="inline-flex items-center gap-3 mb-6 transition-transform hover:scale-105 no-underline">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-violet-600 flex items-center justify-center shadow-lg shadow-primary/20 shrink-0">
-                        <span class="material-symbols-outlined text-white font-bold" style="font-variation-settings: 'FILL' 1;">forum</span>
+                        <MessageCircle class="w-5 h-5 text-white" />
                     </div>
                     <div class="flex flex-col text-left">
                         <span class="text-xl font-extrabold text-white tracking-tight leading-none">4C</span>

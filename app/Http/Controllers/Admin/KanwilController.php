@@ -34,6 +34,8 @@ class KanwilController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50',
             'address' => 'nullable|string',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'is_active' => 'boolean',
         ]));
 
@@ -51,6 +53,8 @@ class KanwilController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50',
             'address' => 'nullable|string',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'is_active' => 'boolean',
         ]));
 

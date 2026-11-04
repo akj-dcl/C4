@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\Comment;
+use App\Models\Survey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -97,10 +98,29 @@ class ProfileController extends Controller
             'is_own_profile' => $user->id === auth()->id()
         ];
 
+        $surveys = Survey::with(['channel'])
+            ->withCount('responses')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get()
+            ->map(function ($survey) {
+                return [
+                    'id' => $survey->id,
+                    'title' => $survey->title,
+                    'description' => $survey->description,
+                    'status' => $survey->status,
+                    'visibility' => $survey->visibility,
+                    'channel' => $survey->channel?->name,
+                    'responses_count' => $survey->responses_count,
+                    'created_at' => $survey->created_at->diffForHumans()
+                ];
+            });
+
         return Inertia::render('Profile', [
             'profileUser' => $profileUser,
             'posts' => $posts,
-            'comments' => $comments
+            'comments' => $comments,
+            'surveys' => $surveys
         ]);
     }
 

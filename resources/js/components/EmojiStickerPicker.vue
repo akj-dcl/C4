@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { Smile, ImagePlay, Sticker } from 'lucide-vue-next';
 
 const emit = defineEmits<{
     (e: 'select-emoji', emoji: string): void;
@@ -78,7 +79,7 @@ const handleStickerClick = (sticker: { url: string; name: string }) => {
                     activeTab === 'emoji' ? 'text-primary dark:text-inverse-primary border-b-2 border-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900'
                 ]"
             >
-                <span class="material-symbols-outlined text-[16px]">sentiment_satisfied</span>
+                <Smile class="size-4" />
                 Emoji
             </button>
             <button
@@ -89,7 +90,7 @@ const handleStickerClick = (sticker: { url: string; name: string }) => {
                     activeTab === 'gif' ? 'text-primary dark:text-inverse-primary border-b-2 border-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900'
                 ]"
             >
-                <span class="material-symbols-outlined text-[16px]">gif</span>
+                <ImagePlay class="size-4" />
                 GIF
             </button>
             <button
@@ -100,7 +101,7 @@ const handleStickerClick = (sticker: { url: string; name: string }) => {
                     activeTab === 'sticker' ? 'text-primary dark:text-inverse-primary border-b-2 border-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900'
                 ]"
             >
-                <span class="material-symbols-outlined text-[16px]">sticky_note_2</span>
+                <Sticker class="size-4" />
                 Stiker
             </button>
         </div>

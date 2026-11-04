@@ -8,6 +8,8 @@ type Upt = {
   kanwil_id: number
   name: string
   address: string | null
+  latitude: number | string | null
+  longitude: number | string | null
   is_active: boolean
 }
 
@@ -20,6 +22,8 @@ const form = useForm({
   kanwil_id: String(props.upt.kanwil_id ?? ''),
   name: props.upt.name ?? '',
   address: props.upt.address ?? '',
+  latitude: props.upt.latitude ?? '',
+  longitude: props.upt.longitude ?? '',
   is_active: !!props.upt.is_active,
 })
 
@@ -27,6 +31,8 @@ function submit() {
   form.transform((data) => ({
     ...data,
     kanwil_id: Number(data.kanwil_id),
+    latitude: data.latitude === '' ? null : Number(data.latitude),
+    longitude: data.longitude === '' ? null : Number(data.longitude),
   })).put(`/admin/upts/${props.upt.id}`)
 }
 </script>
@@ -83,6 +89,30 @@ function submit() {
                 class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               ></textarea>
               <div v-if="form.errors.address" class="text-sm font-medium text-destructive">{{ form.errors.address }}</div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium leading-none">Latitude (Lintang)</label>
+              <input
+                v-model="form.latitude"
+                type="number"
+                step="any"
+                placeholder="Contoh: -8.6850000"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <div v-if="form.errors.latitude" class="text-sm font-medium text-destructive">{{ form.errors.latitude }}</div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium leading-none">Longitude (Bujur)</label>
+              <input
+                v-model="form.longitude"
+                type="number"
+                step="any"
+                placeholder="Contoh: 116.1250000"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              />
+              <div v-if="form.errors.longitude" class="text-sm font-medium text-destructive">{{ form.errors.longitude }}</div>
             </div>
 
             <div class="flex items-end pb-2">

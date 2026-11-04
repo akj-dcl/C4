@@ -40,4 +40,10 @@ return [
         'token' => env('SDP_TOKEN'),
     ],
 
+    'sdp_pusat' => [
+        'api_url' => env('SDP_PUSAT_API_URL', 'http://10.1.1.251/sdp_pusat/api'),
+        'username' => env('SDP_PUSAT_API_USER'),
+        'password' => env('SDP_PUSAT_API_PASS'),
+    ],
+
 ];
