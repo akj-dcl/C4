@@ -1,7 +1,7 @@
 <script setup>
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import MapComponent from './Partials/MapComponent.vue';
 import PerformanceTrendChart from './Partials/PerformanceTrendChart.vue';
 import KanwilPerformanceTable from './Partials/KanwilPerformanceTable.vue';
