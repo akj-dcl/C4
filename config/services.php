@@ -44,6 +44,8 @@ return [
         'api_url' => env('SDP_PUSAT_API_URL', 'http://10.1.1.251/sdp_pusat/api'),
         'username' => env('SDP_PUSAT_API_USER'),
         'password' => env('SDP_PUSAT_API_PASS'),
+        'auto_sync_interval_minutes' => (int) env('SDP_PUSAT_AUTO_SYNC_INTERVAL', 30),
+        'max_catchup_days' => (int) env('SDP_PUSAT_MAX_CATCHUP_DAYS', 60),
     ],
 
 ];

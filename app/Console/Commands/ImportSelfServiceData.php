@@ -118,6 +118,10 @@ class ImportSelfServiceData extends Command
         $batch = [];
         $batchSize = 1000;
 
+        if (!$replaceYear) {
+            \Illuminate\Support\Facades\DB::beginTransaction();
+        }
+
         for ($row = $startRow; $row <= min($highestRow, $startRow + $limit - 1); $row++) {
             if ($isWebExport) {
                 // Col A: No, Col B: Kanwil, Col C: UPT, Col D: Mac Address, Col E: IP Address, Col F: Nama Komputer
@@ -284,10 +288,17 @@ class ImportSelfServiceData extends Command
             $importedCount++;
             $bar->advance();
             unset($kiosk);
+
+            if (!$replaceYear && $importedCount % 500 === 0) {
+                \Illuminate\Support\Facades\DB::commit();
+                \Illuminate\Support\Facades\DB::beginTransaction();
+            }
         }
 
         if ($replaceYear && count($batch) > 0) {
             \App\Models\SelfServiceMonitoring::insert($batch);
+        } elseif (!$replaceYear) {
+            \Illuminate\Support\Facades\DB::commit();
         }
 
         $bar->finish();

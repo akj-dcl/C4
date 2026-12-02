@@ -67,6 +67,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard-monitoring/self-service', [App\Http\Controllers\SelfServiceDashboardController::class, 'index'])->name('dashboard-monitoring.self-service');
     Route::get('dashboard-monitoring/self-service/view', [App\Http\Controllers\SelfServiceDashboardController::class, 'index'])->name('dashboard.monitoring.self-service.index');
     Route::post('dashboard-monitoring/self-service/sync', [App\Http\Controllers\SelfServiceDashboardController::class, 'triggerSync'])->name('dashboard-monitoring.self-service.sync');
+    Route::post('dashboard-monitoring/self-service/auto-sync', [App\Http\Controllers\SelfServiceDashboardController::class, 'autoSync'])->name('dashboard-monitoring.self-service.auto-sync');
 
     // Profile Pages
     Route::get('profile/{user?}', [ProfileController::class, 'show'])->name('profile.show');

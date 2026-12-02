@@ -1,6 +1,6 @@
 <script setup>
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import MapComponent from './Partials/MapComponent.vue';
 import PerformanceTrendChart from './Partials/PerformanceTrendChart.vue';
@@ -39,11 +39,15 @@ const props = defineProps({
     },
     latest_data_date: {
         type: String,
-        default: '2026-11-04',
+        default: () => new Date().toISOString().slice(0, 10),
     },
     last_sync: {
         type: Object,
         default: null,
+    },
+    sync_config: {
+        type: Object,
+        default: () => ({ auto_sync_due: false, interval_minutes: 30 }),
     },
     filters: {
         type: Object,
@@ -51,27 +55,72 @@ const props = defineProps({
     }
 });
 
+const MONTH_NAMES = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+
+const effectiveLatestDate = computed(() => {
+    return props.latest_data_date || new Date().toISOString().slice(0, 10);
+});
+
+const latestYear = computed(() => {
+    return Number(effectiveLatestDate.value.slice(0, 4)) || new Date().getFullYear();
+});
+
+const monthOptions = computed(() => {
+    const year = latestYear.value;
+    const latestMonth = Number(effectiveLatestDate.value.slice(5, 7)) || (new Date().getMonth() + 1);
+    const currentDate = new Date();
+    const maxMonth = year === currentDate.getFullYear()
+        ? Math.max(latestMonth, currentDate.getMonth() + 1)
+        : latestMonth;
+
+    const list = [];
+    for (let m = maxMonth; m >= 1; m--) {
+        const value = `${year}-${String(m).padStart(2, '0')}`;
+        const label = `${MONTH_NAMES[m - 1]} ${year}${m === maxMonth ? ' (Terbaru)' : ''}`;
+        list.push({ value, label });
+    }
+    return list;
+});
+
+const computeMonthsBackStart = (monthsBack) => {
+    const [y, m] = effectiveLatestDate.value.split('-').map(Number);
+    const d = new Date(y, (m - 1) - (monthsBack - 1), 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+};
+
 // Form state
 const filterForm = ref({
     kanwil_id: props.filters.kanwil_id || '',
     upt_id: props.filters.upt_id || '',
-    start_date: props.filters.start_date || '2026-01-01',
-    end_date: props.filters.end_date || props.latest_data_date || '2026-11-04',
+    start_date: props.filters.start_date || `${latestYear.value}-01-01`,
+    end_date: props.filters.end_date || effectiveLatestDate.value,
 });
 
 // Period Preset State
-const selectedPeriodPreset = ref('ytd-2026');
+const selectedPeriodPreset = ref('ytd-current');
 
 const syncPeriodPresetFromDates = () => {
     const s = filterForm.value.start_date;
     const e = filterForm.value.end_date;
-    const latest = props.filters.end_date || props.latest_data_date || '2026-11-04';
-    if (s === '2026-01-01' && (e === latest || e === '2026-09-30' || e === '2026-11-04')) selectedPeriodPreset.value = 'ytd-2026';
-    else if (s === '2026-08-01' || (s === '2026-07-01' && e === '2026-09-30')) selectedPeriodPreset.value = 'last-3m';
-    else if (s === '2026-05-01' || (s === '2026-04-01' && e === '2026-09-30')) selectedPeriodPreset.value = 'last-6m';
-    else if (s === '2025-01-01' && e === '2025-12-31') selectedPeriodPreset.value = 'year-2025';
-    else if (s === '2019-01-01') selectedPeriodPreset.value = 'all-time';
-    else if (s && e && s.slice(0, 7) === e.slice(0, 7)) {
+    const latest = effectiveLatestDate.value;
+    const ytdStart = `${latestYear.value}-01-01`;
+    const last3Start = computeMonthsBackStart(3);
+    const last6Start = computeMonthsBackStart(6);
+
+    if (s === ytdStart && (e === latest || e === props.filters.end_date)) {
+        selectedPeriodPreset.value = 'ytd-current';
+    } else if (s === last3Start && e === latest) {
+        selectedPeriodPreset.value = 'last-3m';
+    } else if (s === last6Start && e === latest) {
+        selectedPeriodPreset.value = 'last-6m';
+    } else if (s === '2025-01-01' && e === '2025-12-31') {
+        selectedPeriodPreset.value = 'year-2025';
+    } else if (s === '2019-01-01' || s === '2014-01-01' || s === '2014-12-16') {
+        selectedPeriodPreset.value = 'all-time';
+    } else if (s && e && s.slice(0, 7) === e.slice(0, 7)) {
         selectedPeriodPreset.value = s.slice(0, 7);
     } else {
         selectedPeriodPreset.value = 'custom';
@@ -80,22 +129,22 @@ const syncPeriodPresetFromDates = () => {
 
 const onPeriodPresetChange = () => {
     if (selectedPeriodPreset.value === 'custom') return;
-    const latest = props.filters.end_date || props.latest_data_date || '2026-11-04';
+    const latest = effectiveLatestDate.value;
     
-    if (selectedPeriodPreset.value === 'ytd-2026') {
-        filterForm.value.start_date = '2026-01-01';
+    if (selectedPeriodPreset.value === 'ytd-current') {
+        filterForm.value.start_date = `${latestYear.value}-01-01`;
         filterForm.value.end_date = latest;
     } else if (selectedPeriodPreset.value === 'last-3m') {
-        filterForm.value.start_date = '2026-08-01';
+        filterForm.value.start_date = computeMonthsBackStart(3);
         filterForm.value.end_date = latest;
     } else if (selectedPeriodPreset.value === 'last-6m') {
-        filterForm.value.start_date = '2026-05-01';
+        filterForm.value.start_date = computeMonthsBackStart(6);
         filterForm.value.end_date = latest;
     } else if (selectedPeriodPreset.value === 'year-2025') {
         filterForm.value.start_date = '2025-01-01';
         filterForm.value.end_date = '2025-12-31';
     } else if (selectedPeriodPreset.value === 'all-time') {
-        filterForm.value.start_date = '2019-01-01';
+        filterForm.value.start_date = '2014-01-01';
         filterForm.value.end_date = latest;
     } else if (selectedPeriodPreset.value.match(/^\d{4}-\d{2}$/)) {
         const [year, month] = selectedPeriodPreset.value.split('-').map(Number);
@@ -145,13 +194,12 @@ const applyFilter = () => {
 };
 
 const resetFilter = () => {
-    selectedPeriodPreset.value = 'ytd-2026';
-    const latest = props.filters.end_date || props.latest_data_date || '2026-11-04';
+    selectedPeriodPreset.value = 'ytd-current';
     filterForm.value = {
         kanwil_id: '',
         upt_id: '',
-        start_date: '2026-01-01',
-        end_date: latest,
+        start_date: `${latestYear.value}-01-01`,
+        end_date: effectiveLatestDate.value,
     };
     applyFilter();
 };
@@ -216,6 +264,24 @@ onMounted(() => {
         availableUpts.value = props.all_upts.filter(u => u.kanwil_id == filterForm.value.kanwil_id);
     }
     syncPeriodPresetFromDates();
+
+    // Auto-sync background if data is stale
+    if (props.sync_config?.auto_sync_due) {
+        runAutoSync();
+    }
+
+    // Periodic auto-sync while dashboard remains open
+    const intervalMinutes = Math.max(5, Number(props.sync_config?.interval_minutes || 30));
+    autoSyncTimer = setInterval(() => {
+        runAutoSync();
+    }, intervalMinutes * 60 * 1000);
+});
+
+onBeforeUnmount(() => {
+    if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+    }
 });
 
 // Modal state
@@ -247,21 +313,122 @@ const isAdmin = computed(() => {
     return roles.length === 0 || roles.some(r => /admin|supervisor|super/i.test(r));
 });
 
-// API Sync state
+// API Sync state (Manual & Auto-Sync)
 const isSyncing = ref(false);
+const isAutoSyncing = ref(false);
+const autoSyncBanner = ref('');
+let autoSyncTimer = null;
+
+const getXsrfToken = () => {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+};
+
+const runAutoSync = async () => {
+    if (isSyncing.value || isAutoSyncing.value) return;
+    isAutoSyncing.value = true;
+    const prevLatest = effectiveLatestDate.value;
+
+    try {
+        const res = await fetch('/dashboard-monitoring/self-service/auto-sync', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-XSRF-TOKEN': getXsrfToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            credentials: 'same-origin',
+        });
+
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data?.synced) {
+            if (data.latest_data_date && (selectedPeriodPreset.value === 'ytd-current' || filterForm.value.end_date === prevLatest)) {
+                filterForm.value.end_date = data.latest_data_date;
+            }
+            autoSyncBanner.value = `Auto-sync API berhasil (${data.start_date} s/d ${data.end_date}) — ${formatNumber(data.records_upserted)} data diperbarui.`;
+            router.get('/dashboard-monitoring/self-service', filterForm.value, {
+                preserveState: true,
+                preserveScroll: true,
+                only: ['cards', 'kiosk_stats', 'kanwil_performance', 'upt_performance', 'trend_data', 'latest_data_date', 'last_sync', 'sync_config', 'filters'],
+            });
+            setTimeout(() => {
+                autoSyncBanner.value = '';
+            }, 8000);
+        } else if (data?.status === 'FAILED') {
+            router.reload({ only: ['last_sync', 'sync_config'] });
+        }
+    } catch {
+        // Silent fail on background sync; status remains visible in badge
+    } finally {
+        isAutoSyncing.value = false;
+    }
+};
 
 const handleSyncNow = () => {
-    if (isSyncing.value) return;
+    if (isSyncing.value || isAutoSyncing.value) return;
     isSyncing.value = true;
-    router.post('/dashboard-monitoring/self-service/sync', {
-        days: 1,
-    }, {
+    const prevLatest = effectiveLatestDate.value;
+    const wasDefaultEnd = selectedPeriodPreset.value === 'ytd-current' || filterForm.value.end_date === prevLatest;
+
+    router.post('/dashboard-monitoring/self-service/sync', {}, {
         preserveScroll: true,
+        onSuccess: () => {
+            if (wasDefaultEnd && props.latest_data_date && props.latest_data_date !== filterForm.value.end_date) {
+                filterForm.value.end_date = props.latest_data_date;
+                applyFilter();
+            }
+        },
         onFinish: () => {
             isSyncing.value = false;
         }
     });
 };
+
+const apiBadgeState = computed(() => {
+    if (isSyncing.value || isAutoSyncing.value) {
+        return {
+            label: isAutoSyncing.value ? 'Auto-Sync API...' : 'Menyinkronkan...',
+            boxClass: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400',
+            pingClass: 'bg-sky-400',
+            dotClass: 'bg-sky-500',
+            ping: true,
+            title: 'Sedang menarik data terbaru dari API SDP Pusat',
+        };
+    }
+
+    const status = props.last_sync?.status;
+    if (status === 'FAILED') {
+        return {
+            label: 'Status API: Gagal Sync',
+            boxClass: 'border-destructive/30 bg-destructive/10 text-destructive',
+            pingClass: '',
+            dotClass: 'bg-destructive',
+            ping: false,
+            title: props.last_sync?.error_message || 'Sinkronisasi terakhir gagal',
+        };
+    }
+    if (status === 'PARTIAL') {
+        return {
+            label: 'Status API: Parsial',
+            boxClass: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+            pingClass: 'bg-amber-400',
+            dotClass: 'bg-amber-500',
+            ping: true,
+            title: props.last_sync?.error_message || 'Sebagian data gagal disinkronkan',
+        };
+    }
+    return {
+        label: 'Status API: Terhubung',
+        boxClass: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+        pingClass: 'bg-emerald-400',
+        dotClass: 'bg-emerald-500',
+        ping: true,
+        title: `Auto-sync aktif setiap ${props.sync_config?.interval_minutes || 30} menit`,
+    };
+});
 </script>
 
 <template>
@@ -279,13 +446,17 @@ const handleSyncNow = () => {
 
                 <!-- Indikator UI: Status API, Timestamp, & Tombol Sinkronkan Sekarang -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- 1. Status API: Online / Terhubung -->
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold shadow-2xs">
+                    <!-- 1. Status API: Online / Terhubung (Dinamis + Auto-Sync) -->
+                    <div
+                        :title="apiBadgeState.title"
+                        :class="apiBadgeState.boxClass"
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold shadow-2xs"
+                    >
                         <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            <span v-if="apiBadgeState.ping" :class="apiBadgeState.pingClass" class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"></span>
+                            <span :class="apiBadgeState.dotClass" class="relative inline-flex rounded-full h-2 w-2"></span>
                         </span>
-                        <span>Status API: Terhubung</span>
+                        <span>{{ apiBadgeState.label }}</span>
                     </div>
 
                     <!-- 2. Timestamp Terakhir Disinkronkan -->
@@ -308,12 +479,12 @@ const handleSyncNow = () => {
                     <button 
                         v-if="isAdmin"
                         @click="handleSyncNow" 
-                        :disabled="isSyncing"
+                        :disabled="isSyncing || isAutoSyncing"
                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-xs disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed">
-                        <svg class="w-3.5 h-3.5" :class="{ 'animate-spin': isSyncing }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-3.5 h-3.5" :class="{ 'animate-spin': isSyncing || isAutoSyncing }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
-                        <span>{{ isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang' }}</span>
+                        <span>{{ (isSyncing || isAutoSyncing) ? 'Menyinkronkan...' : 'Sinkronkan Sekarang' }}</span>
                     </button>
                 </div>
             </div>
@@ -322,6 +493,17 @@ const handleSyncNow = () => {
         <div class="py-6">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 
+                <!-- Auto-Sync Notification Banner -->
+                <div v-if="autoSyncBanner" class="mb-4 flex items-center justify-between rounded-xl border border-sky-500/20 bg-sky-500/10 px-4 py-3 text-sm text-sky-700 dark:text-sky-400">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-sky-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="font-medium">{{ autoSyncBanner }}</span>
+                    </div>
+                    <button @click="autoSyncBanner = ''" class="text-xs opacity-70 hover:opacity-100 cursor-pointer">✕</button>
+                </div>
+
                 <!-- Flash Notification Banner -->
                 <div v-if="$page.props.flash?.success" class="mb-4 flex items-center justify-between rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400">
                     <div class="flex items-center gap-2.5">
@@ -389,24 +571,14 @@ const handleSyncNow = () => {
                         <select v-model="selectedPeriodPreset" @change="onPeriodPresetChange" class="w-full text-sm border border-input bg-background text-foreground rounded-lg focus:ring-1 focus:ring-primary focus:border-primary py-2 px-3">
                             <option value="custom">Kustom Tanggal</option>
                             <optgroup label="Pilihan Bulan">
-                                <option value="2026-11">November 2026 (Terbaru)</option>
-                                <option value="2026-10">Oktober 2026</option>
-                                <option value="2026-09">September 2026</option>
-                                <option value="2026-08">Agustus 2026</option>
-                                <option value="2026-07">Juli 2026</option>
-                                <option value="2026-06">Juni 2026</option>
-                                <option value="2026-05">Mei 2026</option>
-                                <option value="2026-04">April 2026</option>
-                                <option value="2026-03">Maret 2026</option>
-                                <option value="2026-02">Februari 2026</option>
-                                <option value="2026-01">Januari 2026</option>
+                                <option v-for="m in monthOptions" :key="m.value" :value="m.value">{{ m.label }}</option>
                             </optgroup>
                             <optgroup label="Rentang Waktu">
-                                <option value="ytd-2026">Tahun 2026 (Januari s/d Sekarang)</option>
+                                <option value="ytd-current">Tahun {{ latestYear }} (Januari s/d Sekarang)</option>
                                 <option value="last-3m">3 Bulan Terakhir</option>
                                 <option value="last-6m">6 Bulan Terakhir</option>
                                 <option value="year-2025">Tahun 2025 Penuh</option>
-                                <option value="all-time">Semua Data (2019 - Sekarang)</option>
+                                <option value="all-time">Semua Data (2014 - Sekarang)</option>
                             </optgroup>
                         </select>
                     </div>

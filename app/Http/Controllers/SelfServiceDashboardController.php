@@ -374,6 +374,7 @@ class SelfServiceDashboardController extends Controller
             'all_upts' => $allUpts,
             'latest_data_date' => SelfServiceMonitoring::max('monitoring_date') ?: date('Y-m-d'),
             'last_sync' => $this->getLastSyncInfo(),
+            'sync_config' => $this->getSyncConfig(),
             'filters' => [
                 'kanwil_id' => $kanwilId,
                 'upt_id' => $uptId,
@@ -384,11 +385,24 @@ class SelfServiceDashboardController extends Controller
     }
 
     /**
+     * Get auto-sync configuration and staleness flag for the frontend.
+     */
+    protected function getSyncConfig(): array
+    {
+        $service = new SdpMonitoringApiService();
+
+        return [
+            'auto_sync_due' => $service->isSyncDue(),
+            'interval_minutes' => $service->getAutoSyncIntervalMinutes(),
+        ];
+    }
+
+    /**
      * Get last sync information for the badge.
      */
     protected function getLastSyncInfo(): ?array
     {
-        $lastSync = SelfServiceSyncLog::latest()->first();
+        $lastSync = SelfServiceSyncLog::latest('id')->first();
 
         if (!$lastSync) {
             return null;
@@ -399,53 +413,93 @@ class SelfServiceDashboardController extends Controller
             'synced_at_human' => $lastSync->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') . ' WIB',
             'status' => $lastSync->status,
             'sync_type' => $lastSync->sync_type,
+            'start_date' => $lastSync->start_date?->format('Y-m-d'),
+            'end_date' => $lastSync->end_date?->format('Y-m-d'),
             'records_upserted' => $lastSync->records_upserted,
             'records_fetched' => $lastSync->records_fetched,
             'duration_seconds' => $lastSync->duration_seconds,
+            'error_message' => $lastSync->error_message ? mb_strimwidth($lastSync->error_message, 0, 180, '...') : null,
         ];
     }
 
     /**
-     * Trigger manual sync from dashboard.
+     * Background automatic sync triggered by dashboard when data is stale.
      */
-    public function triggerSync(Request $request)
+    public function autoSync(Request $request)
     {
-        $days = $request->input('days', 1);
-        $days = max(1, min($days, 30)); // Clamp between 1-30
+        set_time_limit(180);
 
         try {
             $service = new SdpMonitoringApiService();
-            $startDate = Carbon::today()->subDays($days - 1)->format('Y-m-d');
-            $endDate = Carbon::today()->format('Y-m-d');
+            $result = $service->syncIfStale(null, false, 'DAILY');
 
-            $stats = $service->syncRange($startDate, $endDate);
-
-            $status = empty($stats['errors']) ? 'SUCCESS' : 'PARTIAL';
-
-            SelfServiceSyncLog::create([
-                'sync_type' => 'MANUAL',
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                'records_fetched' => $stats['fetched'],
-                'records_upserted' => $stats['upserted'],
-                'kiosks_upserted' => $stats['kiosks_upserted'],
-                'status' => $status,
-                'error_message' => !empty($stats['errors']) ? implode("\n", $stats['errors']) : null,
-                'duration_seconds' => 0,
+            return response()->json([
+                'synced' => (bool) ($result['synced'] ?? false),
+                'reason' => $result['reason'] ?? null,
+                'status' => $result['status'] ?? 'FRESH',
+                'start_date' => $result['start_date'] ?? null,
+                'end_date' => $result['end_date'] ?? null,
+                'records_upserted' => $result['stats']['upserted'] ?? 0,
+                'latest_data_date' => SelfServiceMonitoring::max('monitoring_date') ?: date('Y-m-d'),
+                'last_sync' => $this->getLastSyncInfo(),
             ]);
-
-            return back()->with('success', "Sync berhasil! {$stats['upserted']} records diperbarui.");
-
-        } catch (\Exception $e) {
-            SelfServiceSyncLog::create([
-                'sync_type' => 'MANUAL',
-                'start_date' => Carbon::today()->subDays($days - 1)->format('Y-m-d'),
-                'end_date' => Carbon::today()->format('Y-m-d'),
+        } catch (\Throwable $e) {
+            return response()->json([
+                'synced' => false,
                 'status' => 'FAILED',
-                'error_message' => $e->getMessage(),
-            ]);
+                'error' => $e->getMessage(),
+                'last_sync' => $this->getLastSyncInfo(),
+            ], 200);
+        }
+    }
 
-            return back()->with('error', 'Sync gagal: ' . $e->getMessage());
+    /**
+     * Trigger manual sync from dashboard (uses smart catch-up so missing days are always filled).
+     */
+    public function triggerSync(Request $request)
+    {
+        set_time_limit(180);
+
+        try {
+            $service = new SdpMonitoringApiService();
+
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startDate = Carbon::parse($request->input('start_date'), 'Asia/Jakarta')->format('Y-m-d');
+                $endDate = Carbon::parse($request->input('end_date'), 'Asia/Jakarta')->format('Y-m-d');
+            } elseif ($request->filled('days')) {
+                $days = max(1, min((int) $request->input('days'), 60));
+                $today = Carbon::today('Asia/Jakarta');
+                $startDate = $today->copy()->subDays($days - 1)->format('Y-m-d');
+                $endDate = $today->format('Y-m-d');
+            } else {
+                // Smart catch-up: fill all missing days from last sync up to today
+                [$startDate, $endDate] = $service->resolveSmartDateRange(2);
+            }
+
+            $result = $service->syncAndLog($startDate, $endDate, 'MANUAL');
+
+            if (!($result['synced'] ?? false)) {
+                $msg = $result['message'] ?? 'Sinkronisasi sedang berjalan di latar belakang.';
+                return $request->expectsJson()
+                    ? response()->json(['synced' => false, 'message' => $msg])
+                    : back()->with('success', $msg);
+            }
+
+            $upserted = $result['stats']['upserted'] ?? 0;
+            $msg = "Sync berhasil ({$startDate} s/d {$endDate})! {$upserted} records diperbarui.";
+
+            return $request->expectsJson()
+                ? response()->json([
+                    'synced' => true,
+                    'message' => $msg,
+                    'records_upserted' => $upserted,
+                    'last_sync' => $this->getLastSyncInfo(),
+                ])
+                : back()->with('success', $msg);
+        } catch (\Throwable $e) {
+            return $request->expectsJson()
+                ? response()->json(['synced' => false, 'error' => $e->getMessage()], 500)
+                : back()->with('error', 'Sync gagal: ' . $e->getMessage());
         }
     }
 }

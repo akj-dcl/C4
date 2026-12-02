@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\SelfServiceSyncLog;
 use App\Services\SelfService\SdpMonitoringApiService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -12,35 +11,42 @@ class SyncSelfServiceApiCommand extends Command
     protected $signature = 'sync:selfservice-api
                             {--start= : Start date (Y-m-d)}
                             {--end= : End date (Y-m-d)}
-                            {--days=2 : Number of days back to sync (default: 2)}
+                            {--days= : Number of days back to sync}
+                            {--auto : Smart catch-up from last synced date up to today}
                             {--type=DAILY : Sync type: DAILY, BACKFILL, MANUAL}';
 
     protected $description = 'Sync Self Service monitoring data from SDP Pusat API';
 
     public function handle(): int
     {
-        $startTime = microtime(true);
+        $service = new SdpMonitoringApiService();
 
-        // Determine date range
         $startDate = $this->option('start');
         $endDate = $this->option('end');
-        $days = (int)$this->option('days');
-        $syncType = strtoupper($this->option('type'));
+        $daysOption = $this->option('days');
+        $useAuto = (bool) $this->option('auto');
+        $syncType = strtoupper((string) $this->option('type'));
 
-        if (!in_array($syncType, ['DAILY', 'BACKFILL', 'MANUAL'])) {
+        if (!in_array($syncType, ['DAILY', 'BACKFILL', 'MANUAL'], true)) {
             $syncType = 'DAILY';
         }
+
+        $today = Carbon::today('Asia/Jakarta');
 
         if ($startDate && $endDate) {
             // Explicit range provided
         } elseif ($startDate && !$endDate) {
-            $endDate = Carbon::today()->format('Y-m-d');
+            $endDate = $today->format('Y-m-d');
         } elseif (!$startDate && $endDate) {
-            $startDate = Carbon::parse($endDate)->subDays($days - 1)->format('Y-m-d');
+            $days = max(1, (int) ($daysOption ?: 2));
+            $startDate = Carbon::parse($endDate, 'Asia/Jakarta')->subDays($days - 1)->format('Y-m-d');
+        } elseif ($daysOption !== null && $daysOption !== '' && !$useAuto) {
+            $days = max(1, (int) $daysOption);
+            $endDate = $today->format('Y-m-d');
+            $startDate = $today->copy()->subDays($days - 1)->format('Y-m-d');
         } else {
-            // Default: last N days
-            $endDate = Carbon::today()->format('Y-m-d');
-            $startDate = Carbon::today()->subDays($days - 1)->format('Y-m-d');
+            // Default / --auto: smart catch-up from last synced date to today (min 2 days)
+            [$startDate, $endDate] = $service->resolveSmartDateRange(2);
         }
 
         $this->info("====================================");
@@ -50,38 +56,29 @@ class SyncSelfServiceApiCommand extends Command
         $this->info("Sync Type  : {$syncType}");
         $this->info("------------------------------------");
 
-        $log = SelfServiceSyncLog::create([
-            'sync_type' => $syncType,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'status' => 'PARTIAL', // Will update on completion
-        ]);
-
         try {
-            $service = new SdpMonitoringApiService();
-
-            $stats = $service->syncRange($startDate, $endDate, function ($offset, $total, $stats) {
-                $pct = $total > 0 ? round(($offset / $total) * 100, 1) : 0;
-                $this->output->write("\r  Fetching... {$offset}/{$total} ({$pct}%) | Upserted: {$stats['upserted']}");
-            });
+            $result = $service->syncAndLog(
+                $startDate,
+                $endDate,
+                $syncType,
+                function ($offset, $total, $stats, $chunkStart, $chunkEnd) {
+                    $pct = $total > 0 ? round(($offset / $total) * 100, 1) : 0;
+                    $this->output->write("\r  [{$chunkStart}..{$chunkEnd}] {$offset}/{$total} ({$pct}%) | Total Upserted: {$stats['upserted']}   ");
+                }
+            );
 
             $this->newLine();
+
+            if (!($result['synced'] ?? false)) {
+                $this->warn("Sync skipped: " . ($result['message'] ?? 'Already running.'));
+                return Command::SUCCESS;
+            }
+
+            $stats = $result['stats'];
+            $duration = $result['duration_seconds'];
+            $status = $result['status'];
+
             $this->info("------------------------------------");
-
-            $duration = round(microtime(true) - $startTime, 2);
-
-            $status = empty($stats['errors']) ? 'SUCCESS' : 'PARTIAL';
-
-            // Update log
-            $log->update([
-                'records_fetched' => $stats['fetched'],
-                'records_upserted' => $stats['upserted'],
-                'kiosks_upserted' => $stats['kiosks_upserted'],
-                'status' => $status,
-                'error_message' => !empty($stats['errors']) ? implode("\n", $stats['errors']) : null,
-                'duration_seconds' => $duration,
-            ]);
-
             $this->info("  Records Fetched  : {$stats['fetched']}");
             $this->info("  Records Upserted : {$stats['upserted']}");
             $this->info("  Kiosks Upserted  : {$stats['kiosks_upserted']}");
@@ -101,19 +98,10 @@ class SyncSelfServiceApiCommand extends Command
             $this->info("====================================");
 
             return Command::SUCCESS;
-
-        } catch (\Exception $e) {
-            $duration = round(microtime(true) - $startTime, 2);
-
-            $log->update([
-                'status' => 'FAILED',
-                'error_message' => $e->getMessage(),
-                'duration_seconds' => $duration,
-            ]);
-
+        } catch (\Throwable $e) {
+            $this->newLine();
             $this->error("Sync FAILED: {$e->getMessage()}");
             return Command::FAILURE;
         }
     }
 }
-

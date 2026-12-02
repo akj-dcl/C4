@@ -8,15 +8,17 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Self Service API Sync Schedules
-// Sync harian full (kemarin + hari ini) jam 02:00 WIB
-Schedule::command('sync:selfservice-api --days=2 --type=DAILY')
-    ->dailyAt('02:00')
+// Self Service API Sync Schedules (Smart Catch-Up)
+// 1. Sync otomatis setiap 30 menit (otomatis mengejar tanggal yang terlewat s/d hari ini)
+Schedule::command('sync:selfservice-api --auto --type=DAILY')
+    ->everyThirtyMinutes()
+    ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/selfservice-sync.log'));
 
-// Sync ringan setiap 2 jam (jam kerja 08-17) untuk data hari ini saja
-Schedule::command('sync:selfservice-api --days=1 --type=DAILY')
-    ->cron('0 8-17/2 * * *')
+// 2. Sync penuh harian pukul 02:00 WIB (memastikan data H-2 s/d hari ini lengkap)
+Schedule::command('sync:selfservice-api --days=3 --type=DAILY')
+    ->dailyAt('02:00')
+    ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/selfservice-sync.log'));
