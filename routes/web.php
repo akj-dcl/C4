@@ -69,6 +69,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('dashboard-monitoring/self-service/sync', [App\Http\Controllers\SelfServiceDashboardController::class, 'triggerSync'])->name('dashboard-monitoring.self-service.sync');
     Route::post('dashboard-monitoring/self-service/auto-sync', [App\Http\Controllers\SelfServiceDashboardController::class, 'autoSync'])->name('dashboard-monitoring.self-service.auto-sync');
 
+    // Dashboard Monitoring Biometrik (Registrasi, Kunjungan, Portir, SPPN)
+    Route::prefix('monitoring/{jenis}')
+        ->whereIn('jenis', ['registrasi', 'kunjungan', 'portir', 'sppn'])
+        ->group(function () {
+            Route::get('/', [App\Http\Controllers\BiometricMonitoringDashboardController::class, 'index'])->name('monitoring.biometric.index');
+            Route::post('/sync', [App\Http\Controllers\BiometricMonitoringDashboardController::class, 'triggerSync'])->name('monitoring.biometric.sync');
+            Route::post('/auto-sync', [App\Http\Controllers\BiometricMonitoringDashboardController::class, 'autoSync'])->name('monitoring.biometric.auto-sync');
+        });
+
     // Profile Pages
     Route::get('profile/{user?}', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('profile/avatar', [ProfileController::class, 'uploadAvatar'])->name('profile.avatar.upload');

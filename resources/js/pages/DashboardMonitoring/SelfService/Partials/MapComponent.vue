@@ -51,7 +51,7 @@
       <!-- Dynamic Legend -->
       <div class="absolute bottom-4 left-4 z-[400] bg-card/90 backdrop-blur-xs border border-border shadow-md rounded-lg p-3.5 max-w-[92%] md:max-w-none">
         <div class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2.5">
-          {{ isKanwilDetail ? 'Status Kiosk UPT' : 'Status Kanwil' }}
+          {{ isKanwilDetail ? `Status ${deviceLabel} UPT` : 'Status Kanwil' }}
         </div>
         
         <!-- Legend for Kanwil (National View) -->
@@ -73,13 +73,13 @@
         <!-- Legend for UPT (Kanwil Detail View) -->
         <div v-else class="flex flex-wrap items-center gap-3.5">
           <div class="flex items-center gap-1.5 text-xs text-foreground">
-            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 flex items-center justify-center text-[8px] text-white font-bold">✓</span> Kiosk Berjalan
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 flex items-center justify-center text-[8px] text-white font-bold">✓</span> {{ deviceLabel }} Berjalan
           </div>
           <div class="flex items-center gap-1.5 text-xs text-foreground">
-            <span class="w-3.5 h-3.5 rounded-full bg-amber-500 flex items-center justify-center text-[8px] text-white font-bold">!</span> Kiosk Tidak Berjalan
+            <span class="w-3.5 h-3.5 rounded-full bg-amber-500 flex items-center justify-center text-[8px] text-white font-bold">!</span> {{ deviceLabel }} Tidak Berjalan
           </div>
           <div class="flex items-center gap-1.5 text-xs text-foreground">
-            <span class="w-3.5 h-3.5 rounded-full bg-slate-500 flex items-center justify-center text-[8px] text-white font-bold">✕</span> Tidak Ada Kiosk
+            <span class="w-3.5 h-3.5 rounded-full bg-slate-500 flex items-center justify-center text-[8px] text-white font-bold">✕</span> Tidak Ada {{ deviceLabel }}
           </div>
           <div class="flex items-center gap-1.5 text-xs text-foreground">
             <span class="text-xs"></span> Kantor Wilayah
@@ -95,7 +95,7 @@
           ? `Klik pada salah satu titik UPT di peta untuk melihat rincian kinerjanya.` 
           : `Klik pada titik Kanwil di peta untuk zoom dan menampilkan seluruh UPT di wilayah tersebut.` }}
       </span>
-      <span>Source: Self Service SDP · H-1</span>
+      <span>Source: {{ sourceLabel }}</span>
     </div>
   </div>
 </template>
@@ -126,6 +126,14 @@ const props = defineProps({
   selectedUptId: {
     type: [Number, String],
     default: ''
+  },
+  deviceLabel: {
+    type: String,
+    default: 'KIOSK'
+  },
+  sourceLabel: {
+    type: String,
+    default: 'Self Service SDP · H-1'
   }
 });
 
@@ -358,26 +366,27 @@ const createUptIcon = (upt) => {
 
 // Generate UPT Info Popup HTML
 const getUptPopupContent = (upt) => {
+  const label = props.deviceLabel || 'KIOSK';
   let statusBadge = '';
   if (upt.kiosk_status === 'active' || upt.is_active) {
     statusBadge = `
       <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        KIOSK Berjalan
+        ${label} Berjalan
       </span>
     `;
   } else if (upt.kiosk_status === 'inactive') {
     statusBadge = `
       <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-        KIOSK Tidak Berjalan
+        ${label} Tidak Berjalan
       </span>
     `;
   } else {
     statusBadge = `
       <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30">
         <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-        Tidak Memiliki KIOSK
+        Tidak Memiliki ${label}
       </span>
     `;
   }
@@ -523,10 +532,11 @@ const renderUptMarkers = (shouldZoom = true) => {
       const marker = L.marker([lat, lng], { icon }).addTo(map);
 
       // Tooltip on hover
+      const devLabel = props.deviceLabel || 'KIOSK';
       marker.bindTooltip(`
         <div class="font-sans text-xs">
           <div class="font-bold text-slate-900">${upt.name}</div>
-          <div class="text-[10px] text-slate-500">${upt.kiosk_status === 'active' ? '● KIOSK Berjalan' : upt.kiosk_status === 'inactive' ? '▲ KIOSK Tidak Berjalan' : '✕ Tidak Memiliki KIOSK'}</div>
+          <div class="text-[10px] text-slate-500">${upt.kiosk_status === 'active' ? `● ${devLabel} Berjalan` : upt.kiosk_status === 'inactive' ? `▲ ${devLabel} Tidak Berjalan` : `✕ Tidak Memiliki ${devLabel}`}</div>
         </div>
       `, { direction: 'top', offset: [0, -12] });
 

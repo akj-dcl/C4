@@ -241,6 +241,10 @@ const props = defineProps({
   totalEligible: {
     type: Number,
     default: 0
+  },
+  deviceLabel: {
+    type: String,
+    default: 'KIOSK'
   }
 });
 
@@ -270,9 +274,10 @@ const modalTitle = computed(() => {
   if (currentLevel.value === 'upt' && selectedKanwil.value) {
     return selectedKanwil.value.kanwil_name;
   }
-  if (props.type === 'active') return 'Kanwil dengan KIOSK Berjalan';
-  if (props.type === 'inactive') return 'Kanwil dengan KIOSK Tidak Berjalan';
-  return 'Kanwil dengan UPT Tanpa KIOSK';
+  const label = props.deviceLabel || 'KIOSK';
+  if (props.type === 'active') return `Kanwil dengan ${label} Berjalan`;
+  if (props.type === 'inactive') return `Kanwil dengan ${label} Tidak Berjalan`;
+  return `Kanwil dengan UPT Tanpa ${label}`;
 });
 
 // --- Level 1: Kanwil Filter & Pagination ---
